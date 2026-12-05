@@ -52,7 +52,7 @@ struct CapsuleCard: View {
             WaxSeal(initial: String(capsule.forWhom.prefix(1)).uppercased())
             VStack(alignment: .leading, spacing: 4) {
                 Text(capsule.title).font(Ink.serif(19)).foregroundStyle(Ink.night)
-                Text("For \(capsule.forWhom) · \(capsule.storyIDs.count) stories").font(.system(size: 14, design: .rounded)).foregroundStyle(Ink.pencil)
+                Text("For \(capsule.forWhom) · \(capsule.storyIDs.count) \(capsule.storyIDs.count == 1 ? "story" : "stories")").font(.system(size: 14, design: .rounded)).foregroundStyle(Ink.pencil)
                 Text(sealed ? "Opens \(capsule.openOn.formatted(date: .long, time: .omitted)) · \(left) days" : "Open now")
                     .font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(sealed ? Ink.seal : Ink.ember)
             }
@@ -162,7 +162,7 @@ struct CapsuleView: View {
                                             .font(Ink.serif(54, .bold)).foregroundStyle(Ink.amber)
                                         Text("days until it opens on \(c.openOn.formatted(date: .long, time: .omitted))")
                                             .font(.system(size: 15, design: .rounded)).foregroundStyle(Ink.mist).multilineTextAlignment(.center)
-                                        Text("\(c.storyIDs.count) stories sealed on \(c.sealedOn.formatted(date: .abbreviated, time: .omitted))")
+                                        Text("\(c.storyIDs.count) \(c.storyIDs.count == 1 ? "story" : "stories") sealed on \(c.sealedOn.formatted(date: .abbreviated, time: .omitted))")
                                             .font(.footnote).foregroundStyle(Ink.mist)
                                     }
                                     .frame(maxWidth: .infinity)
