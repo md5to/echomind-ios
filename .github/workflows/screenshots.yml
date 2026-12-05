@@ -1,0 +1,51 @@
+name: EchoMind screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".shots"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Generate project
+        run: HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen && xcodegen generate
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' not in x['name'] and x['name'].startswith('iPhone') and 'Pro' in x['name']];print(c[-1]['udid'])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project EchoMind.xcodeproj -scheme EchoMind -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
+      - name: Capture
+        run: |
+          APP=$(find build -name "EchoMind.app" -path "*iphonesimulator*" | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          for s in welcome home chapter studio library story capsules capsule you pro; do
+            xcrun simctl terminate "$UDID" com.md5to.echomind 2>/dev/null || true
+            xcrun simctl launch "$UDID" com.md5to.echomind -em-shot $s -em-noads >/dev/null
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "shots/$s.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: echomind-shots
+          path: shots
+      - name: Push shots to branch echomind-shots
+        run: |
+          cd shots
+          git init -q -b echomind-shots
+          git config user.name "md5to-ci"; git config user.email "ci@md5to.com"
+          git add . && git commit -qm "shots $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" echomind-shots

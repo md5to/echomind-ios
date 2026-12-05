@@ -1,0 +1,71 @@
+name: EchoMind
+options:
+  bundleIdPrefix: com.md5to
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
+    from: 12.0.0
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: Y6E85R9YYY
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+
+targets:
+  EchoMind:
+    type: application
+    platform: iOS
+    sources:
+      - path: EchoMind
+    dependencies:
+      - package: GoogleMobileAds
+        product: GoogleMobileAds
+    info:
+      path: EchoMind/Info.plist
+      properties:
+        CFBundleDisplayName: EchoMind
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        NSMicrophoneUsageDescription: EchoMind records your stories in your own voice. Recordings stay on this iPhone.
+        NSSpeechRecognitionUsageDescription: EchoMind turns your recordings into written text so you can read and edit your stories.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        GADApplicationIdentifier: $(EM_ADMOB_APP_ID)
+        EMBannerUnitID: $(EM_BANNER_UNIT_ID)
+        SKAdNetworkItems:
+          - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.md5to.echomind
+        PRODUCT_NAME: EchoMind
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Config/EchoMind.entitlements
+        EM_ADMOB_APP_ID: "ca-app-pub-3940256099942544~1458002511"
+        EM_BANNER_UNIT_ID: "ca-app-pub-3940256099942544/2435281174"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+
+schemes:
+  EchoMind:
+    build:
+      targets:
+        EchoMind: all
+    archive:
+      config: Release
