@@ -45,9 +45,9 @@ jobs:
           APP=$(find . -name "EchoMind.app" -path "*iphonesimulator*" -not -path "*/Index.noindex/*" | head -1)
           xcrun simctl install "$IPAD" "$APP"
           mkdir -p shots
-          for s in -em-shot home chapter studio library capsules you; do
+          for s in home chapter studio library capsules you; do
             xcrun simctl terminate "$IPAD" com.md5to.echomind 2>/dev/null || true
-            xcrun simctl launch "$IPAD" com.md5to.echomind -em-noads $s >/dev/null; sleep 8
+            xcrun simctl launch "$IPAD" com.md5to.echomind -em-noads -em-shot $s >/dev/null; sleep 8
             xcrun simctl io "$IPAD" screenshot "shots/ipad-$s.png"
           done
       - uses: actions/upload-artifact@v4
